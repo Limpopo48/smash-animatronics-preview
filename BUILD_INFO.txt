@@ -1,0 +1,4 @@
+Based on tested v4.1 browser game.
+Source runtime SHA-256: e1cb5682a993d1c419de8150abca69e5f901c26423c39e0cfd0ae30d8b9298c5
+Modules: 82
+Preview SDK disabled (local browser saves).

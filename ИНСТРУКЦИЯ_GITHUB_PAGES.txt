@@ -1,0 +1,42 @@
+Smash the Animatronics — ОНЛАЙН-ПРЕДПРОСМОТР ЧЕРЕЗ GITHUB PAGES
+=============================================================
+
+ПОДКЛЮЧЕННЫЙ РЕПОЗИТОРИЙ:
+https://github.com/Limpopo48/smash-animatronics-preview
+
+ШАГ 1. УСТАНОВИТЬ GIT НА WINDOWS (ЕСЛИ ЕГО НЕТ)
+  https://git-scm.com/downloads/win
+  После установки закрыть и снова открыть окно проводника/терминала.
+
+ШАГ 2. ЗАЛИТЬ ПОЛНУЮ ИГРУ В GITHUB ОДИН РАЗ
+  Распаковать весь ZIP, НЕ один файл .bat.
+  Дважды щёлкнуть UPLOAD_TO_GITHUB_WINDOWS.bat.
+  При запросе авторизации выбрать в браузере аккаунт Limpopo48.
+  Дождаться сообщения SUCCESS.
+  Скрипт сам клонирует существующий репозиторий и отправит игру.
+  Он не меняет файлы чужих репозиториев.
+
+ШАГ 3. ВКЛЮЧИТЬ PAGES
+  https://github.com/Limpopo48/smash-animatronics-preview/settings/pages
+  Build and deployment -> Source -> GitHub Actions.
+  Если уже выбран GitHub Actions — оставить.
+
+ШАГ 4. ПРОВЕРИТЬ АВТОМАТИЧЕСКУЮ ПУБЛИКАЦИЮ
+  https://github.com/Limpopo48/smash-animatronics-preview/actions
+  Дождаться зелёного завершения workflow "Publish Smash the Animatronics preview".
+
+ШАГ 5. ОТКРЫТЬ ИГРУ
+  https://limpopo48.github.io/smash-animatronics-preview/
+
+ЕСЛИ GITHUB ACTIONS ПИШЕТ 403 PERMISSION DENIED:
+  Repository Settings -> Actions -> General -> Workflow permissions.
+  Проверьте разрешения Actions. Сам workflow использует permissions:
+  contents: read, pages: write, id-token: write.
+
+ВАЖНО ДЛЯ БУДУЩИХ ПРАВОК:
+  Код в src/runtime_parts/. Не редактировать generated public/runtime.js.
+  Каждое изменение кода, отправленное в main, запускает новый билд.
+
+ВАЖНО О ДОСТУПЕ:
+  GitHub Pages с публичного репозитория доступен по ссылке всем.
+  Его нельзя считать закрытым тестовым стендом.

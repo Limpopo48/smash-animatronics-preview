@@ -1,0 +1,551 @@
+{
+  "version": "1.79",
+  "canvas": [
+    384,
+    384
+  ],
+  "areaTarget": 0.44,
+  "maxDimension": 0.8,
+  "portraits": {
+    "freddy": {
+      "source": "assets/freddy/s0_head_idle.webp",
+      "visibleSize": [
+        248,
+        261
+      ],
+      "alphaBBox": [
+        68,
+        61,
+        316,
+        322
+      ],
+      "margins": [
+        68,
+        61,
+        68,
+        62
+      ],
+      "bytes": 20354
+    },
+    "bonnie": {
+      "source": "assets/animatronics/bonnie/s0_head_idle.webp",
+      "visibleSize": [
+        210,
+        307
+      ],
+      "alphaBBox": [
+        87,
+        38,
+        297,
+        345
+      ],
+      "margins": [
+        87,
+        38,
+        87,
+        39
+      ],
+      "bytes": 20980
+    },
+    "chica": {
+      "source": "assets/animatronics/chica/s0_head_idle.webp",
+      "visibleSize": [
+        241,
+        269
+      ],
+      "alphaBBox": [
+        71,
+        57,
+        312,
+        326
+      ],
+      "margins": [
+        71,
+        57,
+        72,
+        58
+      ],
+      "bytes": 30556
+    },
+    "foxy": {
+      "source": "assets/animatronics/foxy/s0_head_idle.webp",
+      "visibleSize": [
+        307,
+        195
+      ],
+      "alphaBBox": [
+        38,
+        94,
+        345,
+        289
+      ],
+      "margins": [
+        38,
+        94,
+        39,
+        95
+      ],
+      "bytes": 27940
+    },
+    "golden_freddy": {
+      "source": "assets/animatronics/golden_freddy/s0_head_idle.webp",
+      "visibleSize": [
+        247,
+        262
+      ],
+      "alphaBBox": [
+        68,
+        61,
+        315,
+        323
+      ],
+      "margins": [
+        68,
+        61,
+        69,
+        61
+      ],
+      "bytes": 19946
+    },
+    "toy_freddy": {
+      "source": "assets/animatronics/toy_freddy/s0_head_idle.webp",
+      "visibleSize": [
+        258,
+        252
+      ],
+      "alphaBBox": [
+        63,
+        66,
+        321,
+        318
+      ],
+      "margins": [
+        63,
+        66,
+        63,
+        66
+      ],
+      "bytes": 19248
+    },
+    "toy_bonnie": {
+      "source": "assets/animatronics/toy_bonnie/s0_head_idle.webp",
+      "visibleSize": [
+        211,
+        307
+      ],
+      "alphaBBox": [
+        86,
+        38,
+        297,
+        345
+      ],
+      "margins": [
+        86,
+        38,
+        87,
+        39
+      ],
+      "bytes": 27368
+    },
+    "toy_chica": {
+      "source": "assets/animatronics/toy_chica/s0_head_idle.webp",
+      "visibleSize": [
+        243,
+        267
+      ],
+      "alphaBBox": [
+        70,
+        58,
+        313,
+        325
+      ],
+      "margins": [
+        70,
+        58,
+        71,
+        59
+      ],
+      "bytes": 24920
+    },
+    "mangle": {
+      "source": "assets/animatronics/mangle/s0_head_idle.webp",
+      "visibleSize": [
+        224,
+        290
+      ],
+      "alphaBBox": [
+        80,
+        47,
+        304,
+        337
+      ],
+      "margins": [
+        80,
+        47,
+        80,
+        47
+      ],
+      "bytes": 25358
+    },
+    "balloon_boy": {
+      "source": "assets/animatronics/balloon_boy/s0_head_idle.webp",
+      "visibleSize": [
+        242,
+        268
+      ],
+      "alphaBBox": [
+        71,
+        58,
+        313,
+        326
+      ],
+      "margins": [
+        71,
+        58,
+        71,
+        58
+      ],
+      "bytes": 24502
+    },
+    "puppet": {
+      "source": "assets/animatronics/puppet/s0_head_idle.webp",
+      "visibleSize": [
+        236,
+        275
+      ],
+      "alphaBBox": [
+        74,
+        54,
+        310,
+        329
+      ],
+      "margins": [
+        74,
+        54,
+        74,
+        55
+      ],
+      "bytes": 17204
+    },
+    "withered_freddy": {
+      "source": "assets/animatronics/withered_freddy/s0_head_idle.webp",
+      "visibleSize": [
+        234,
+        277
+      ],
+      "alphaBBox": [
+        75,
+        53,
+        309,
+        330
+      ],
+      "margins": [
+        75,
+        53,
+        75,
+        54
+      ],
+      "bytes": 37126
+    },
+    "withered_bonnie": {
+      "source": "assets/animatronics/withered_bonnie/s0_head_idle.webp",
+      "visibleSize": [
+        220,
+        295
+      ],
+      "alphaBBox": [
+        82,
+        44,
+        302,
+        339
+      ],
+      "margins": [
+        82,
+        44,
+        82,
+        45
+      ],
+      "bytes": 22574
+    },
+    "withered_chica": {
+      "source": "assets/animatronics/withered_chica/s0_head_idle.webp",
+      "visibleSize": [
+        221,
+        293
+      ],
+      "alphaBBox": [
+        81,
+        45,
+        302,
+        338
+      ],
+      "margins": [
+        81,
+        45,
+        82,
+        46
+      ],
+      "bytes": 24474
+    },
+    "withered_foxy": {
+      "source": "assets/animatronics/withered_foxy/s0_head_idle.webp",
+      "visibleSize": [
+        224,
+        289
+      ],
+      "alphaBBox": [
+        80,
+        47,
+        304,
+        336
+      ],
+      "margins": [
+        80,
+        47,
+        80,
+        48
+      ],
+      "bytes": 27130
+    },
+    "old_golden_freddy": {
+      "source": "assets/animatronics/old_golden_freddy/s0_head_idle.webp",
+      "visibleSize": [
+        242,
+        268
+      ],
+      "alphaBBox": [
+        71,
+        58,
+        313,
+        326
+      ],
+      "margins": [
+        71,
+        58,
+        71,
+        58
+      ],
+      "bytes": 22076
+    },
+    "springtrap": {
+      "source": "assets/animatronics/springtrap/s0_head_idle.webp",
+      "visibleSize": [
+        213,
+        305
+      ],
+      "alphaBBox": [
+        85,
+        39,
+        298,
+        344
+      ],
+      "margins": [
+        85,
+        39,
+        86,
+        40
+      ],
+      "bytes": 41424
+    },
+    "phantom_freddy": {
+      "source": "assets/animatronics/phantom_freddy/s0_head_idle.webp",
+      "visibleSize": [
+        235,
+        276
+      ],
+      "alphaBBox": [
+        74,
+        54,
+        309,
+        330
+      ],
+      "margins": [
+        74,
+        54,
+        75,
+        54
+      ],
+      "bytes": 25092
+    },
+    "phantom_bonnie": {
+      "source": "assets/animatronics/phantom_bonnie/s0_head_idle.webp",
+      "visibleSize": [
+        219,
+        297
+      ],
+      "alphaBBox": [
+        82,
+        43,
+        301,
+        340
+      ],
+      "margins": [
+        82,
+        43,
+        83,
+        44
+      ],
+      "bytes": 22116
+    },
+    "phantom_chica": {
+      "source": "assets/animatronics/phantom_chica/s0_head_idle.webp",
+      "visibleSize": [
+        210,
+        307
+      ],
+      "alphaBBox": [
+        87,
+        38,
+        297,
+        345
+      ],
+      "margins": [
+        87,
+        38,
+        87,
+        39
+      ],
+      "bytes": 27862
+    },
+    "phantom_puppet": {
+      "source": "assets/animatronics/phantom_puppet/s0_head_idle.webp",
+      "visibleSize": [
+        234,
+        277
+      ],
+      "alphaBBox": [
+        75,
+        53,
+        309,
+        330
+      ],
+      "margins": [
+        75,
+        53,
+        75,
+        54
+      ],
+      "bytes": 18924
+    },
+    "phantom_balloon_boy": {
+      "source": "assets/animatronics/phantom_balloon_boy/s0_head_idle.webp",
+      "visibleSize": [
+        225,
+        289
+      ],
+      "alphaBBox": [
+        79,
+        47,
+        304,
+        336
+      ],
+      "margins": [
+        79,
+        47,
+        80,
+        48
+      ],
+      "bytes": 20640
+    },
+    "nightmare_freddy": {
+      "source": "assets/animatronics/nightmare_freddy/s0_head_idle.webp",
+      "visibleSize": [
+        236,
+        275
+      ],
+      "alphaBBox": [
+        74,
+        54,
+        310,
+        329
+      ],
+      "margins": [
+        74,
+        54,
+        74,
+        55
+      ],
+      "bytes": 21826
+    },
+    "nightmare_bonnie": {
+      "source": "assets/animatronics/nightmare_bonnie/s0_head_idle.webp",
+      "visibleSize": [
+        217,
+        298
+      ],
+      "alphaBBox": [
+        83,
+        43,
+        300,
+        341
+      ],
+      "margins": [
+        83,
+        43,
+        84,
+        43
+      ],
+      "bytes": 38394
+    },
+    "nightmare_chica": {
+      "source": "assets/animatronics/nightmare_chica/s0_head_idle.webp",
+      "visibleSize": [
+        194,
+        307
+      ],
+      "alphaBBox": [
+        95,
+        38,
+        289,
+        345
+      ],
+      "margins": [
+        95,
+        38,
+        95,
+        39
+      ],
+      "bytes": 26680
+    },
+    "nightmare_foxy": {
+      "source": "assets/animatronics/nightmare_foxy/s0_head_idle.webp",
+      "visibleSize": [
+        255,
+        255
+      ],
+      "alphaBBox": [
+        64,
+        64,
+        319,
+        319
+      ],
+      "margins": [
+        64,
+        64,
+        65,
+        65
+      ],
+      "bytes": 23318
+    },
+    "nightmare_golden_freddy": {
+      "source": "assets/animatronics/nightmare_golden_freddy/s0_head_idle.webp",
+      "visibleSize": [
+        232,
+        280
+      ],
+      "alphaBBox": [
+        76,
+        52,
+        308,
+        332
+      ],
+      "margins": [
+        76,
+        52,
+        76,
+        52
+      ],
+      "bytes": 29372
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# Build output is generated from src/runtime_parts on each Vercel deployment.
+public/runtime.js
+.DS_Store
+Thumbs.db
+*.log
+*.zip
+.vercel/
+node_modules/
