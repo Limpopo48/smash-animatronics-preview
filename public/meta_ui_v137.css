@@ -396,3 +396,7 @@ html[data-lang="en"] .stats-current,html[data-lang="tr"] .stats-current{font-siz
  .env197-actions{margin-top:12px}.env197-apply{font-size:17px;padding:13px 28px;border-radius:12px}
  .workshop-silhouette.live{height:380px}.workshop-preview{padding:10px}.workshop-preview-hint{font-size:13px}
 }
+
+/* Preview 001: separate completed quest title and reward. */
+.quest-ready-title{top:29px!important;font-size:23px!important;line-height:1.12!important}
+.quest-ready-reward{top:101px!important;line-height:1.15!important}

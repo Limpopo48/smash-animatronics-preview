@@ -78,7 +78,7 @@ class RifleSystem{
     const gy=clamp(this.aimY+8,125,920);
     let angle=0;
     for(let i=0;i<3;i++){
-      const tmp={facing,gx,gy,angle},m=this.localToWorld(tmp,258,-8);
+      const tmp={facing,gx,gy,angle},m=this.localToWorld(tmp,156,-13);
       const theta=Math.atan2(this.aimY-m.y,this.aimX-m.x);let a=facing===1?theta:theta-Math.PI;
       while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;angle=clamp(a,-.26,.26);
     }
@@ -86,7 +86,7 @@ class RifleSystem{
     return{facing,gx:gx-facing*9*this.recoil,gy:gy+2*this.recoil,angle:0};
   }
   localToWorld(p,lx,ly){const x=lx*p.facing,y=ly,ca=Math.cos(p.angle),sa=Math.sin(p.angle);return{x:p.gx+x*ca-y*sa,y:p.gy+x*sa+y*ca}}
-  muzzle(p){return this.localToWorld(p,258,-8)}
+  muzzle(p){return this.localToWorld(p,156,-13)}
   eject(p){return this.localToWorld(p,42,-38)}
   magPoint(p){return this.localToWorld(p,-4,70)}
   frameIndex(now){const t=now-this.animStart;if(t<0||t>.09)return 0;const stops=[.014,.028,.043,.058,.074,.09];for(let i=0;i<stops.length;i++)if(t<=stops[i])return i;return 0}
@@ -134,12 +134,12 @@ class RifleSystem{
     if(this.reloading)im=this.images.empty;else im=this.images[`frame_${idx}`];
     c.save();c.translate(p.gx,p.gy);c.rotate(p.angle);c.scale(p.facing,1);c.drawImage(im,-GUN_W/2,-GUN_H/2,GUN_W,GUN_H);c.restore();window.__FNAF_V129_HEAT?.draw(c,p,"rifle",this.barrelHeat129||0);
     const ft=now-this.flashStart;if(!this.reloading&&ft>=0&&ft<.075){const fi=Math.min(FLASH_COUNT-1,Math.floor(ft/.075*FLASH_COUNT)),flash=this.images[`muzzle_${fi}`],m=this.muzzle(p);c.save();c.translate(m.x,m.y);c.rotate(Math.atan2(this.aimY-m.y,this.aimX-m.x));c.globalCompositeOperation="screen";c.globalAlpha=Math.max(0,1-ft/.075);c.drawImage(flash,-20,-86,182,170);c.restore()}
-    if(this.reloading){const t=now-this.reloadStart,mp=this.magPoint(p);if(t>.42&&t<1.03){const k=clamp((t-.42)/.48,0,1),y=mp.y+90*(1-k),x=mp.x-p.facing*20*(1-k),a=p.angle+(1-k)*.22*p.facing;c.save();c.translate(x,y);c.rotate(a);c.scale(p.facing,1);const mh=150,mw=mh*(this.images.magazine.width/this.images.magazine.height);c.drawImage(this.images.magazine,-mw/2,-mh/2,mw,mh);c.restore()}}
+    if(this.reloading){const t=now-this.reloadStart,mp=this.magPoint(p);if(t>.42&&t<1.03){const k=clamp((t-.42)/.48,0,1),y=mp.y+90*(1-k),x=mp.x-p.facing*20*(1-k),a=p.angle+(1-k)*.22*p.facing;c.save();c.translate(x,y);c.rotate(a);c.scale(p.facing,1);const mh=65,mw=mh*(this.images.magazine.width/this.images.magazine.height);c.drawImage(this.images.magazine,-mw/2,-mh/2,mw,mh);c.restore()}}
   }
   drawProjectiles(c){
     for(const b of this.bullets){const rs=b.ricocheted?.62:1;if(b.ricocheted)window.__FNAF_V129_RICOCHET?.drawTracer(c,b);c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(b.vy,b.vx));c.drawImage(this.images.bullet,-43*rs,-10*rs,86*rs,20*rs);c.restore()}
     for(const s of this.casings){c.save();c.globalAlpha=clamp(s.life/.9,0,1);c.translate(s.x,s.y);c.rotate(s.a);c.drawImage(this.images.casing,-32,-15,64,30);c.restore()}
-    for(const m of this.mags){c.save();c.globalAlpha=clamp(m.life/.3,0,1);c.translate(m.x,m.y);c.rotate(m.a);const mh=140,mw=mh*(this.images.magazine.width/this.images.magazine.height);c.drawImage(this.images.magazine,-mw/2,-mh/2,mw,mh);c.restore()}
+    for(const m of this.mags){c.save();c.globalAlpha=clamp(m.life/.3,0,1);c.translate(m.x,m.y);c.rotate(m.a);const mh=65,mw=mh*(this.images.magazine.width/this.images.magazine.height);c.drawImage(this.images.magazine,-mw/2,-mh/2,mw,mh);c.restore()}
     for(const s of this.smoke){const a=clamp(s.life/(s.max||1),0,1)*(s.plume?.29:.21);if(window.__FNAF_GAMEFEEL?.smoke)window.__FNAF_GAMEFEEL.smoke.draw(c,s,a,false);else{c.save();c.globalAlpha=a;c.fillStyle="#b6b4ae";c.beginPath();c.arc(s.x,s.y,s.r,0,Math.PI*2);c.fill();c.restore()}}
   }
   drawCard(c){

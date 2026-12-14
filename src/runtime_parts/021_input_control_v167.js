@@ -94,7 +94,7 @@ function warmSurfaceMasks(){const images=window.__FNAF_RENDERER?.images,sentinel
 
 /* ---- stable fixed-handedness pose ---- */
 const PROFILES={
- pistol:{muzzle:[153,-47],gap:[70,55],recoil:11},rifle:{muzzle:[274,-9],gap:[78,58],recoil:10},awp:{muzzle:[407,-31],gap:[86,60],recoil:13},shotgun:{muzzle:[333,-25],gap:[82,58],recoil:18},
+ pistol:{muzzle:[153,-47],gap:[70,55],recoil:11},rifle:{muzzle:[156,-13],gap:[78,58],recoil:10},awp:{muzzle:[407,-31],gap:[86,60],recoil:13},shotgun:{muzzle:[333,-25],gap:[82,58],recoil:18},
  paint:{muzzle:[245,-8],gap:[76,58],recoil:10},minigun:{muzzle:[250,-2],gap:[88,64],recoil:8},railgun:{muzzle:[275,0],gap:[85,60],recoil:18},sonic:{muzzle:[245,0],gap:[82,62],recoil:16},ram:{muzzle:[430,0],gap:[18,18],recoil:10}
 };
 function stablePose(sys,id){

@@ -105,9 +105,9 @@ class WeaponMenu118{
           this.pendingPurchase=null;this.pendingMessage=weaponText('Куплено!','Purchased!','Satın alındı!');this.pendingUntil=now+1100;
           this.activateWeapon(id);
         }else{
-          access.deny();this.pendingPurchase=id;this.pendingPurchaseUntil=now+3300;
-          this.pendingMessage=access.balance()<price?weaponText('Недостаточно гемов','Not enough gems','Yetersiz mücevher')+' · '+formatPrice(price):formatPrice(price)+' · '+weaponText('Нажмите ещё раз для покупки','Tap again to buy','Satın almak için tekrar dokun');
-          this.pendingUntil=now+3000;
+          access.deny();if(access.balance()<price){this.deniedItem=id;this.deniedAt=now;this.pendingPurchase=null;this.pendingMessage='';this.pendingUntil=0;}else{this.pendingPurchase=id;this.pendingPurchaseUntil=now+3300;
+          this.pendingMessage=formatPrice(price)+' · '+weaponText('Нажмите ещё раз для покупки','Tap again to buy','Satın almak için tekrar dokun');
+          this.pendingUntil=now+3000;}
         }
       }
       else if(window.__FNAF_DISTRIBUTION==='crazygames' && HUB?.systems?.[id]){void this.activateWeapon(id)}
@@ -164,14 +164,17 @@ class WeaponMenu118{
     c.drawImage(im,box.x,box.y,box.w,box.h,-dw/2,-dh/2,dw,dh);c.restore();
   }
   drawPrice(c,name,cx,y,selected){const price=formatPrice(PRICES[name]??0),font='800 27px "Montserrat ExtraBold", Montserrat, Arial, sans-serif';c.font=font;c.textBaseline='middle';const tw=c.measureText(price).width,coin=25,gap=9,total=tw+gap+coin,x=cx-total/2;c.fillStyle=selected?'#6b3e19':'#392f29';c.textAlign='left';c.fillText(price,x,y);if(this.coin.complete&&this.coin.naturalWidth)c.drawImage(this.coin,x+tw+gap-1,y-coin/2,coin,coin)}
-  drawItem(c,name,x,y){const selected=!!HUB?.systems?.[name]?.selected,cx=x+SLOT_W/2;if(selected){c.save();c.fillStyle='rgba(241,219,182,.38)';c.strokeStyle='rgba(181,126,62,.58)';c.lineWidth=2;c.beginPath();c.roundRect(x+15,y+10,SLOT_W-30,VIEW_H-23,15);c.fill();c.stroke();c.restore()}this.drawWeapon(c,name,cx,y+67);this.drawPrice(c,name,cx,y+137,selected);
-    if(window.__FNAF_ACCESS_V215&&!window.__FNAF_ACCESS_V215.owns(name)){
-      // Supplied original lock sprite: only the weapon art is masked; price remains completely visible.
-      c.save();
-      if(this.lockSprite?.complete&&this.lockSprite.naturalWidth){c.globalAlpha=.83;c.drawImage(this.lockSprite,x+20,y+17,SLOT_W-40,84)}
-      else{c.fillStyle='rgba(63,63,63,.66)';c.beginPath();c.roundRect(x+20,y+17,SLOT_W-40,84,18);c.fill()}
-      c.restore();
+  drawItem(c,name,x,y){
+    const selected=!!HUB?.systems?.[name]?.selected,cx=x+SLOT_W/2;
+    const locked=window.__FNAF_ACCESS_V215&&!window.__FNAF_ACCESS_V215.owns(name);
+    const t=(performance.now()-(this.deniedAt||0))/420;
+    c.save();if(this.deniedItem===name&&t>=0&&t<1)c.translate(Math.sin(t*Math.PI*8)*7*(1-t),0);
+    if(selected){c.fillStyle='rgba(241,219,182,.38)';c.beginPath();c.roundRect(x+8,y+3,SLOT_W-16,122,15);c.fill()}
+    c.save();c.translate(cx,y+63);c.scale(.75,.75);this.drawWeapon(c,name,0,0);c.restore();
+    if(locked){c.fillStyle='rgba(15,14,16,.55)';c.beginPath();c.roundRect(x+5,y+3,SLOT_W-10,120,14);c.fill();
+      c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.arc(cx,y+54,10,Math.PI,0);c.stroke();c.fillStyle='#fff';c.beginPath();c.roundRect(cx-15,y+54,30,25,5);c.fill();c.fillStyle='#555';c.beginPath();c.arc(cx,y+64,3,0,Math.PI*2);c.fill();c.fillRect(cx-1.5,y+64,3,7);
     }
+    this.drawPrice(c,name,cx,y+143,selected);c.restore();
   }
   drawBodyOnPanel(c,py){
     // Stage19: never duplicate sprites inside the WHITE rail. The old clip
