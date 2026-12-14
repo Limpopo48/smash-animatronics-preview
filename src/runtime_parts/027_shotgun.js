@@ -75,7 +75,7 @@ class ShotgunSystem{
     const gy=clamp(this.aimY+25,125,920);
     let angle=0;
     for(let i=0;i<3;i++){
-      const tmp={facing,gx,gy,angle},m=this.localToWorld(tmp,333,-25);
+      const tmp={facing,gx,gy,angle},m=this.localToWorld(tmp,309,-41);
       const theta=Math.atan2(this.aimY-m.y,this.aimX-m.x);let a=facing===1?theta:theta-Math.PI;
       while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;angle=clamp(a,-.28,.28);
     }
@@ -83,7 +83,7 @@ class ShotgunSystem{
     return{facing,gx:gx-facing*18*this.recoil,gy:gy+4*this.recoil,angle:0};
   }
   localToWorld(p,lx,ly){const x=lx*p.facing,y=ly,ca=Math.cos(p.angle),sa=Math.sin(p.angle);return{x:p.gx+x*ca-y*sa,y:p.gy+x*sa+y*ca}}
-  muzzle(p){return this.localToWorld(p,333,-25)}
+  muzzle(p){return this.localToWorld(p,309,-41)}
   eject(p){return this.localToWorld(p,-37,-42)}
   frameIndex(now){
     const t=now-this.animStart;if(t<0||t>.62)return 0;
@@ -137,7 +137,7 @@ class ShotgunSystem{
   drawGun(c,now){
     const p=this.pose(),idx=this.frameIndex(now),im=this.images[`frame_${idx}`]||this.images.frame_0;
     c.save();c.translate(p.gx,p.gy);c.rotate(p.angle);c.scale(p.facing,1);c.drawImage(im,-GUN_W/2,-GUN_H/2,GUN_W,GUN_H);c.restore();
-    const ft=now-this.flashStart;if(ft>=0&&ft<.125){const fi=Math.min(FLASH_COUNT-1,Math.floor(ft/.125*FLASH_COUNT)),flash=this.images[`muzzle_${fi}`],m=this.muzzle(p);c.save();c.translate(m.x,m.y);c.rotate(Math.atan2(this.aimY-m.y,this.aimX-m.x));c.globalCompositeOperation="screen";c.globalAlpha=Math.max(0,1-ft/.125);c.drawImage(flash,-10,-112,290,210);c.restore()}
+    const ft=now-this.flashStart;if(ft>=0&&ft<.125){const fi=Math.min(FLASH_COUNT-1,Math.floor(ft/.125*FLASH_COUNT)),flash=this.images[`muzzle_${fi}`],m=this.muzzle(p);c.save();c.translate(m.x,m.y);c.rotate(Math.atan2(this.aimY-m.y,this.aimX-m.x));c.globalCompositeOperation="screen";c.globalAlpha=Math.max(0,1-ft/.125);{const anchor=[[0.39, 0.5], [0.35, 0.505], [0.35, 0.49], [0.357, 0.495], [0.35, 0.502], [0.35, 0.543]][fi],fw=290,fh=210;c.drawImage(flash,-anchor[0]*fw,-anchor[1]*fh,fw,fh)};c.restore()}
   }
   drawProjectiles(c){
     for(const b of this.pellets){const rs=b.ricocheted?.58:1;if(b.ricocheted)window.__FNAF_V129_RICOCHET?.drawTracer(c,b);c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(b.vy,b.vx));c.drawImage(this.images.pellet,-12*rs,-12*rs,24*rs,24*rs);c.restore()}

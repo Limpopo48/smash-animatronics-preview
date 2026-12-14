@@ -41,7 +41,7 @@ const META={
 const spriteBounds=new WeakMap();
 function visibleBounds(im,immediate=false){
  if(!im||im.complete===false||!(im.naturalWidth||im.width))return null;
- if(window.__FNAF_DISTRIBUTION==='crazygames'&&im?.src){
+ if(!immediate&&window.__FNAF_DISTRIBUTION==='crazygames'&&im?.src){
    const key=im.src.replace(/[#?].*$/,'').replace(/^.*?\/assets\//,'assets/');
    const rect=window.__FNAF_ANDROID_MANIFEST?.bounds?.[key];if(rect)return rect;
  }
@@ -154,13 +154,13 @@ class WeaponMenu118{
       c.fillText(weaponText('Загрузка…','Loading…','Yükleniyor…'),cx,cy+1);c.restore();return;
     }
     const m=META[name]||{a:0,mw:140,mh:104,oy:0},a=m.a||0;
-    const box=thumb?{x:0,y:0,w:im.naturalWidth||im.width,h:im.naturalHeight||im.height}:(visibleBounds(im,name==='rifle')||{x:0,y:0,w:im.naturalWidth||im.width,h:im.naturalHeight||im.height});
+    const box=visibleBounds(im,true)||{x:0,y:0,w:im.naturalWidth||im.width,h:im.naturalHeight||im.height};
     const rw=Math.abs(Math.cos(a))*box.w+Math.abs(Math.sin(a))*box.h;
     const rh=Math.abs(Math.sin(a))*box.w+Math.abs(Math.cos(a))*box.h;
-    const hero=new Set(['rifle','chainsaw','spring','sawlauncher','flamethrower','rpg','minigun','lmg']);
-    const scale=Math.min(Math.min(172,Math.max(m.mw*1.28,hero.has(name)?172:0))/Math.max(1,rw),Math.min(128,Math.max(m.mh*1.28,hero.has(name)?122:0))/Math.max(1,rh));
+    const inset=({boomerang:14,awp:13,fan:14,spinner:14,sawlauncher:15})[name]??19;
+    const scale=Math.min((SLOT_W-2*inset)/Math.max(1,rw),(128-2*inset)/Math.max(1,rh));
     const dw=box.w*scale,dh=box.h*scale;
-    c.save();c.translate(cx,cy+(m.oy||0));c.rotate(a);
+    c.save();c.translate(cx,cy);c.rotate(a);
     c.drawImage(im,box.x,box.y,box.w,box.h,-dw/2,-dh/2,dw,dh);c.restore();
   }
   drawPrice(c,name,cx,y,selected){const price=formatPrice(PRICES[name]??0),font='800 27px "Montserrat ExtraBold", Montserrat, Arial, sans-serif';c.font=font;c.textBaseline='middle';const tw=c.measureText(price).width,coin=25,gap=9,total=tw+gap+coin,x=cx-total/2;c.fillStyle=selected?'#6b3e19':'#392f29';c.textAlign='left';c.fillText(price,x,y);if(this.coin.complete&&this.coin.naturalWidth)c.drawImage(this.coin,x+tw+gap-1,y-coin/2,coin,coin)}
@@ -170,11 +170,11 @@ class WeaponMenu118{
     const t=(performance.now()-(this.deniedAt||0))/420;
     c.save();if(this.deniedItem===name&&t>=0&&t<1)c.translate(Math.sin(t*Math.PI*8)*7*(1-t),0);
     if(selected){c.fillStyle='rgba(241,219,182,.38)';c.beginPath();c.roundRect(x+8,y+3,SLOT_W-16,122,15);c.fill()}
-    c.save();c.translate(cx,y+64);c.scale(.60,.60);this.drawWeapon(c,name,0,0);c.restore();
-    if(locked){c.fillStyle='rgba(15,14,16,.55)';c.beginPath();c.roundRect(x+1,y+1,SLOT_W-2,128,14);c.fill();
-      c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.arc(cx,y+54,10,Math.PI,0);c.stroke();c.fillStyle='#fff';c.beginPath();c.roundRect(cx-15,y+54,30,25,5);c.fill();c.fillStyle='#555';c.beginPath();c.arc(cx,y+64,3,0,Math.PI*2);c.fill();c.fillRect(cx-1.5,y+64,3,7);
+    c.save();c.translate(cx,y+64);this.drawWeapon(c,name,0,0);c.restore();
+    if(locked){c.fillStyle='rgba(15,14,16,.40)';c.beginPath();c.roundRect(x+1,y+1,SLOT_W-2,128,14);c.fill();
+      c.save();c.translate(x+SLOT_W-24,y+22);c.scale(.65,.65);c.translate(-cx,-(y+64));c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.arc(cx,y+54,10,Math.PI,0);c.stroke();c.fillStyle='#fff';c.beginPath();c.roundRect(cx-15,y+54,30,25,5);c.fill();c.fillStyle='#555';c.beginPath();c.arc(cx,y+64,3,0,Math.PI*2);c.fill();c.fillRect(cx-1.5,y+64,3,7);c.restore();
     }
-    this.drawPrice(c,name,cx,y+143,selected);c.restore();
+    if(locked&&this.pendingPurchase===name&&performance.now()<this.pendingPurchaseUntil){c.strokeStyle='#b77919';c.lineWidth=3;c.beginPath();c.roundRect(x+3,y+3,SLOT_W-6,124,13);c.stroke()}this.drawPrice(c,name,cx,y+143,selected);c.restore();
   }
   drawBodyOnPanel(c,py){
     // Stage19: never duplicate sprites inside the WHITE rail. The old clip
@@ -211,7 +211,6 @@ class WeaponMenu118{
     // Clip only the item rail. Original rounded corners and external tabs remain intact.
     c.beginPath();c.roundRect(VIEW_X+9,py+TOP_PAD+1,VIEW_W-18,VIEW_H-3,10);c.clip();
     for(let i=0;i<ITEMS.length;i++){const x=VIEW_X+i*(SLOT_W+GAP)-this.scroll;if(x+SLOT_W<VIEW_X||x>VIEW_X+VIEW_W)continue;this.drawItem(c,ITEMS[i],x,py+TOP_PAD)}c.restore();
-    if(this.pendingMessage&&performance.now()<this.pendingUntil){c.save();c.translate(ox,oy);c.scale(n,n);c.fillStyle='rgba(42,29,19,.94)';c.beginPath();c.roundRect(VIEW_X+260,py-48,390,44,9);c.fill();c.fillStyle='#fff0d5';c.font='600 22px Montserrat,Arial,sans-serif';c.textAlign='center';c.fillText(this.pendingMessage,VIEW_X+455,py-18);c.restore()}
     // No painted edge gradients: they caused opaque white bands over the designed panel.
 
   }

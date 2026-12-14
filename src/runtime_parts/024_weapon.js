@@ -107,7 +107,7 @@ class PistolSystem{
     let angle=0;
     // Solve the draw angle from the ACTUAL muzzle position to the cursor so sprite, flash and bullet agree.
     for(let i=0;i<3;i++){
-      const tmp={facing,gx,gy,angle},m=this.localToWorld(tmp,153,-47);
+      const tmp={facing,gx,gy,angle},m=this.localToWorld(tmp,152,-62);
       const theta=Math.atan2(this.aimY-m.y,this.aimX-m.x);
       let a=facing===1?theta:theta-Math.PI;
       while(a>Math.PI)a-=Math.PI*2; while(a<-Math.PI)a+=Math.PI*2;
@@ -122,7 +122,7 @@ class PistolSystem{
     const x=lx*p.facing,y=ly,ca=Math.cos(p.angle),sa=Math.sin(p.angle);
     return{x:p.gx+x*ca-y*sa,y:p.gy+x*sa+y*ca};
   }
-  muzzle(p){return this.localToWorld(p,153,-47)}
+  muzzle(p){return this.localToWorld(p,152,-62)}
   eject(p){return this.localToWorld(p,29,-52)}
   magPoint(p){return this.localToWorld(p,-91,79)}
   frameIndex(now){
@@ -211,7 +211,7 @@ class PistolSystem{
     if(this.ready&&!this.ui.modal){
       window.__FNAF_GAMEFEEL?.camera.apply(c,this.game);
       this.drawProjectiles(c);
-      if(this.selected&&this.ui.panel<.35){this.drawGun(c,now);if(this.ui.age<12){c.save();c.globalAlpha=Math.max(0,Math.min(1,12-this.ui.age));c.fillStyle="#d7b98f";c.textAlign="center";c.font="600 18px Montserrat";c.fillText(this.ui.lang==="tr"?"Ate\u015F etmek i\u00E7in dokun":this.ui.lang==="en"?"Tap / click to fire":"\u041A\u043B\u0438\u043A / \u0442\u0430\u043F \u2014 \u0432\u044B\u0441\u0442\u0440\u0435\u043B",960,835);c.restore()}}
+      if(this.selected&&this.ui.panel<.35){this.drawGun(c,now);}
       window.__FNAF_GAMEFEEL?.camera.restore(c);
       if(this.ui.panel>.035)this.drawCard(c);
     }
@@ -223,7 +223,7 @@ class PistolSystem{
     const ft=now-this.flashStart;
     if(!this.reloading&&ft>=0&&ft<.15){
       const fi=Math.min(FLASH_COUNT-1,Math.floor(ft/.15*FLASH_COUNT)),flash=this.images[`muzzle_${fi}`],m=this.muzzle(p);
-      const scale=1.05+fi*.02;c.save();c.translate(m.x,m.y);c.rotate(Math.atan2(this.aimY-m.y,this.aimX-m.x));c.globalCompositeOperation="screen";c.globalAlpha=Math.max(0,1-ft/.15);c.drawImage(flash,-12,-92*scale,184*scale,184*scale);c.restore();
+      const scale=1.05+fi*.02;c.save();c.translate(m.x,m.y);c.rotate(Math.atan2(this.aimY-m.y,this.aimX-m.x));c.globalCompositeOperation="screen";c.globalAlpha=Math.max(0,1-ft/.15);{const anchor=[[0.448, 0.641], [0.177, 0.62], [0.031, 0.615], [0.031, 0.594], [0.031, 0.542], [0.094, 0.542], [0.156, 0.521], [0.219, 0.516], [0.271, 0.531], [0.271, 0.531]][fi],fw=184*scale,fh=184*scale;c.drawImage(flash,-anchor[0]*fw,-anchor[1]*fh,fw,fh)};c.restore();
     }
     if(this.reloading){const t=now-this.reloadStart,mp=this.magPoint(p);if(t>.45&&t<1.08){const k=clamp((t-.45)/.47,0,1),y=mp.y+78*(1-k),x=mp.x-p.facing*8*(1-k),a=p.angle+(1-k)*.08*p.facing,mh=92,mw=mh*(this.images.magazine.width/this.images.magazine.height);c.save();c.translate(x,y);c.rotate(a);c.scale(p.facing,1);c.drawImage(this.images.magazine,-mw/2,-mh/2,mw,mh);c.restore()}}
   }

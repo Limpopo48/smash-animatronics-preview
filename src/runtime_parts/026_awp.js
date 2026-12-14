@@ -122,7 +122,7 @@ class AWPSystem{
     const gy=992;
     let angle=0;
     for(let i=0;i<3;i++){
-      const tmp={facing,gx,gy,angle},m=this.localToWorld(tmp,279,-21);
+      const tmp={facing,gx,gy,angle},m=this.localToWorld(tmp,210,-12);
       const theta=Math.atan2(this.aimY-m.y,this.aimX-m.x);let a=facing===1?theta:theta-Math.PI;
       while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;angle=clamp(a,-.10,.10);
     }
@@ -130,7 +130,7 @@ class AWPSystem{
     return{facing:1,gx:gx-4*this.recoil,gy:gy+2*this.recoil,angle:0};
   }
   localToWorld(p,lx,ly){const x=lx*p.facing,y=ly,ca=Math.cos(p.angle),sa=Math.sin(p.angle);return{x:p.gx+x*ca-y*sa,y:p.gy+x*sa+y*ca}}
-  muzzle(p){return this.localToWorld(p,260,-18)}
+  muzzle(p){return this.localToWorld(p,210,-12)}
   eject(p){return this.localToWorld(p,-71,-23)}
   magPoint(p){return this.localToWorld(p,-68,13)}
   frameIndex(now){const t=now-this.animStart;if(t<0||t>.34)return 0;const stops=[.035,.09,.17,.245,.3,.34];for(let i=0;i<stops.length;i++)if(t<=stops[i])return i;return 0}
@@ -174,7 +174,7 @@ class AWPSystem{
     const p=this.pose();let im,idx=this.frameIndex(now);
     if(this.reloading)im=this.images.empty; else im=this.images[`frame_${idx}`]||this.images.frame_0;
     c.save();c.translate(p.gx,p.gy);c.rotate(p.angle);c.scale(p.facing,1);c.drawImage(im,-GUN_W/2,-GUN_H/2,GUN_W,GUN_H);c.restore();
-    const ft=now-this.flashStart;if(!this.reloading&&ft>=0&&ft<.095){const fi=Math.min(FLASH_COUNT-1,Math.floor(ft/.095*FLASH_COUNT)),flash=this.images[`muzzle_${fi}`],m=this.muzzle(p);c.save();c.translate(m.x,m.y);c.rotate(Math.atan2(this.aimY-m.y,this.aimX-m.x));c.globalCompositeOperation="screen";c.globalAlpha=Math.max(0,1-ft/.095);c.drawImage(flash,-12,-104,250,175);c.restore()}
+    const ft=now-this.flashStart;if(!this.reloading&&ft>=0&&ft<.095){const fi=Math.min(FLASH_COUNT-1,Math.floor(ft/.095*FLASH_COUNT)),flash=this.images[`muzzle_${fi}`],m=this.muzzle(p);c.save();c.translate(m.x,m.y);c.rotate(Math.atan2(this.aimY-m.y,this.aimX-m.x));c.globalCompositeOperation="screen";c.globalAlpha=Math.max(0,1-ft/.095);{const anchor=[[0.377, 0.481], [0.357, 0.486], [0.357, 0.49], [0.357, 0.49], [0.357, 0.495], [0.357, 0.493]][fi],fw=250,fh=175;c.drawImage(flash,-anchor[0]*fw,-anchor[1]*fh,fw,fh)};c.restore()}
     if(this.reloading){const t=now-this.reloadStart,mp=this.magPoint(p);if(t>.44&&t<1.18){const k=clamp((t-.44)/.48,0,1),y=mp.y+120*(1-k),x=mp.x-p.facing*24*(1-k),a=p.angle+(1-k)*.2*p.facing;c.save();c.translate(x,y);c.rotate(a);c.scale(p.facing,1);c.drawImage(this.images.magazine,-27,-52,54,104);c.restore()}}
   }
   drawProjectiles(c){

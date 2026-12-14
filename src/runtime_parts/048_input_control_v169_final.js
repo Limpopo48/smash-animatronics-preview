@@ -13,7 +13,7 @@ const core=()=>window.__FNAF_CONTROL_V167;
 // muzzle is expressed in the same logical draw units used by each weapon's local()/localToWorld().
 // gap is the desired screen/world-space offset from aim to muzzle before edge compensation.
 const DIRECT={
-  lmg:{muzzle:[207,-7],gap:[82,58]},
+  lmg:{muzzle:[193,-11],gap:[82,58]},
   tesla:{muzzle:[173,-3],gap:[74,56]},
   laser:{muzzle:[200,-4],gap:[78,57]},
   firework:{muzzle:[255,-5],gap:[86,61]},
@@ -59,7 +59,7 @@ function patchGrouped(){
   const v117=window.__FNAF_WEAPONS_V117;
   if(v117&&!v117.__v169PosePatched){
     v117.__v169PosePatched=true;v117.__v169LegacyPose=v117.pose.bind(v117);v117.__fnafFixedHand=1;
-    v117.pose=function(back=345,muzzle=318){return finalPose(this,'blower',{muzzle:[muzzle,0],gap:[88,62]})};
+    v117.pose=function(back=345,muzzle=132){return finalPose(this,'blower',{muzzle:[muzzle,13],gap:[88,62]})};
     patched.add('blower');
   }
   const wp=window.__FNAF_WEAPON_PACK;
