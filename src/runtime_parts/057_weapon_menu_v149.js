@@ -170,8 +170,8 @@ class WeaponMenu118{
     const t=(performance.now()-(this.deniedAt||0))/420;
     c.save();if(this.deniedItem===name&&t>=0&&t<1)c.translate(Math.sin(t*Math.PI*8)*7*(1-t),0);
     if(selected){c.fillStyle='rgba(241,219,182,.38)';c.beginPath();c.roundRect(x+8,y+3,SLOT_W-16,122,15);c.fill()}
-    c.save();c.translate(cx,y+63);c.scale(.75,.75);this.drawWeapon(c,name,0,0);c.restore();
-    if(locked){c.fillStyle='rgba(15,14,16,.55)';c.beginPath();c.roundRect(x+5,y+3,SLOT_W-10,120,14);c.fill();
+    c.save();c.translate(cx,y+64);c.scale(.60,.60);this.drawWeapon(c,name,0,0);c.restore();
+    if(locked){c.fillStyle='rgba(15,14,16,.55)';c.beginPath();c.roundRect(x+1,y+1,SLOT_W-2,128,14);c.fill();
       c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.arc(cx,y+54,10,Math.PI,0);c.stroke();c.fillStyle='#fff';c.beginPath();c.roundRect(cx-15,y+54,30,25,5);c.fill();c.fillStyle='#555';c.beginPath();c.arc(cx,y+64,3,0,Math.PI*2);c.fill();c.fillRect(cx-1.5,y+64,3,7);
     }
     this.drawPrice(c,name,cx,y+143,selected);c.restore();
