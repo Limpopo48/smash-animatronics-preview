@@ -1,13 +1,13 @@
 // sprite_fx_v211.js
 (()=>{'use strict';
 /* v2.24: four real 10-frame atlas animations. No duplicate old procedural
-   sparks, no retained canvas trails, and no global random choice of variants. */
-const CELL=128,COUNT=10,DURATION=.52;
+   sparks, no retained canvas trails, and stable random variant per impact. */
+const CELL=192,COUNT=10,DURATION=.52;
 const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
 const MAX=mobile?6:10;
 const atlas=new Image();let loaded=false,failed=false,patched=false;
 const used=new Set();const metrics={frames:0,drawn:0,maxDrawn:0};
-atlas.onload=()=>{loaded=atlas.naturalWidth===1280&&atlas.naturalHeight===512;failed=!loaded};
+atlas.onload=()=>{loaded=atlas.naturalWidth===1920&&atlas.naturalHeight===768;failed=!loaded};
 atlas.onerror=()=>{failed=true};
 atlas.src='assets/effects/v211/sparks_atlas.webp';
 const isDamage=s=>s&&(s.kind==='metal'||s.kind==='electric');
@@ -39,7 +39,7 @@ function install(){
    const scale=Math.max(.25,Math.min(.85,Number(s.scale)||.45));
    const size=Math.round(Math.max(62,Math.min(145,scale*175)));
    c.save();try{
-    c.translate(s.x,s.y);c.rotate(s.a||0);c.globalCompositeOperation='screen';
+    c.translate(s.x,s.y);c.rotate(variant===1?0:(s.a||0));c.globalCompositeOperation='source-over';
     c.globalAlpha=fade*.90;
     c.drawImage(atlas,frame*CELL,variant*CELL,CELL,CELL,-size/2,-size/2,size,size);
     metrics.drawn++;
@@ -51,7 +51,7 @@ function install(){
 if(!install()){
  const start=Date.now();const timer=setInterval(()=>{if(install()||Date.now()-start>30000)clearInterval(timer)},65)
 }
-window.__FNAF_SPRITE_FX_V211={version:'2.24',atlas,get ready(){return loaded},get failed(){return failed},get patched(){return patched},get variantsUsed(){return used.size},get renderedFrames(){return metrics.drawn},metrics};
+window.__FNAF_SPRITE_FX_V211={version:'2.26',atlas,get ready(){return loaded},get failed(){return failed},get patched(){return patched},get variantsUsed(){return used.size},get renderedFrames(){return metrics.drawn},metrics};
 })();
 
 ;

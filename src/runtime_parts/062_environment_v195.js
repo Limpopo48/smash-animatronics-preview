@@ -24,122 +24,20 @@ let canvas,renderer,ui,base,surface,ctx,ready=false,hover=null,dragSlider=null,c
 function notify(d,reason='change'){const s=state[d.id];for(const fn of [...listeners])try{fn({id:d.id,type:d.type,...s,reason})}catch(e){console.warn('[Environment onChange]',e)}}
 function onChange(fn){if(typeof fn==='function')listeners.add(fn);return()=>listeners.delete(fn)}
 function addPainter(fn){if(typeof fn==='function')painters.add(fn);scheduleRender();return()=>painters.delete(fn)}
-function dot(c,x,y,r,on=false,color='#ffc35e'){
- c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=on?color:'#352014';if(on){c.shadowColor=color;c.shadowBlur=11;c.fill()}else c.fill();c.restore();
+const art={};
+function sprite(c,n,x,y,w,h){const im=art[n];if(im)c.drawImage(im,x,y,w,h)}
+function lamp(c,x,y,on){sprite(c,'lamp',x-8,y-8,16,16);if(on){c.save();const g=c.createRadialGradient(x-2,y-2,0,x,y,7);g.addColorStop(0,'#fff9cf');g.addColorStop(.4,'#ffcb42');g.addColorStop(1,'#c45b08');c.fillStyle=g;c.shadowColor='#ffad25';c.shadowBlur=9;c.beginPath();c.arc(x,y,6,0,Math.PI*2);c.fill();c.restore()}}
+function drawControl(c,d,now){const s=state[d.id],v=s.locked?0:s.value|0,pressed=now<s.pressedUntil;const {x,y,w,h}=d;const terminal=h>150;const cx=terminal?x+w/2:x+119,cy=terminal?y+119:y+h/2;
+ sprite(c,'plate',x,y,w,h);sprite(c,d.id,terminal?x+w/2-34:x+10,terminal?y+15:y+h/2-30,terminal?68:60,terminal?68:60);
+ if(d.id==='gravity'||d.id==='magnet'){c.save();c.translate(cx,cy);c.rotate(d.id==='gravity'?(-.75+v*.5):(-.55+v*1.1));sprite(c,'dial',-29,-29,58,58);c.restore()}
+ else if(d.id==='slow'){sprite(c,'track',1705,cy-11,101,22);c.save();c.fillStyle='#ffae24';c.fillRect(1719,cy-3,v*34,6);c.restore();sprite(c,'thumb',1719+v*34-7,cy-14,14,28)}
+ else if(d.id==='vacuum'){sprite(c,'rocker',cx-20,cy-28,40,56);if(v){c.save();c.fillStyle='rgba(255,155,25,.35)';c.fillRect(cx-13,cy-19,26,38);c.restore()}}
+ else if(d.type==='terminal'){c.fillStyle='#17110d';c.fillRect(cx-30,cy-17,60,34);for(let i=0;i<3;i++)lamp(c,cx-18+i*18,cy,pressed)}
+ else {const r=terminal?36:28;const k=pressed?.91:1;sprite(c,'button',cx-r*k,cy-r*k,2*r*k,2*r*k);if(v||pressed){c.save();const g=c.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(255,120,25,.55)');g.addColorStop(1,'rgba(255,30,0,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fill();c.restore()}}
+ if(!terminal){const count=d.id==='gravity'?3:d.id==='slow'?2:1;for(let i=0;i<count;i++)lamp(c,x+w-42,y+23+i*23,v>i)}
+ if(s.locked)sprite(c,'lock',x+w-30,y+h-35,23,29);
 }
-function glow(c,x,y,r,active){if(!active)return;c.save();const g=c.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,'rgba(255,194,87,.26)');g.addColorStop(1,'rgba(255,158,35,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.restore()}
-function handle(c,x,y,on){c.save();c.translate(x,y);c.rotate(on?-.58:.45);c.shadowColor=on?'#efaa4a':'rgba(0,0,0,.9)';c.shadowBlur=on?9:2;c.fillStyle='#160f0c';c.strokeStyle='#bb8754';c.lineWidth=2;c.beginPath();c.roundRect(-5,-18,10,36,4);c.fill();c.stroke();c.strokeStyle='#f3be75';c.lineWidth=2;c.beginPath();c.moveTo(-2,-13);c.lineTo(-2,10);c.stroke();c.restore()}
-function metalDial(c,x,y,r,angle){
- c.save();c.translate(x,y);
- const shadow=c.createRadialGradient(-r*.25,-r*.3,1,0,0,r);
- shadow.addColorStop(0,'#604735');shadow.addColorStop(.55,'#29221d');shadow.addColorStop(.92,'#0c0b0a');shadow.addColorStop(1,'#8b5e31');
- c.shadowColor='#050302';c.shadowBlur=4;c.fillStyle=shadow;c.strokeStyle='#966639';c.lineWidth=2;
- c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.stroke();
- c.rotate(angle);c.strokeStyle='#0d0a08';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(-r*.60,-r*.62);c.lineTo(r*.54,r*.68);c.stroke();
- c.strokeStyle='#cf9662';c.lineWidth=2.2;c.beginPath();c.moveTo(-r*.53,-r*.65);c.lineTo(r*.46,r*.57);c.stroke();
- c.restore();
-}
-function rocker(c,x,y,active){
- c.save();c.translate(x,y);c.fillStyle='#0b0908';c.strokeStyle='#603d25';c.lineWidth=2;
- c.beginPath();c.roundRect(-22,-21,44,42,5);c.fill();c.stroke();
- const gr=c.createLinearGradient(0,-18,0,18);if(active){gr.addColorStop(0,'#b26c35');gr.addColorStop(1,'#231813')}else{gr.addColorStop(0,'#39281c');gr.addColorStop(1,'#916039')}
- c.fillStyle=gr;c.beginPath();c.roundRect(-12,-15,24,30,3);c.fill();
- c.strokeStyle=active?'#ffc478':'#926443';c.lineWidth=2;c.beginPath();c.moveTo(-8,active?-9:10);c.lineTo(8,active?-9:10);c.stroke();c.restore();
-}
-function pressScale(s,now){
- const timeLeft=(s.pressedUntil||0)-now;
- if(timeLeft<=0||timeLeft>190)return 1;
- return 1-.075*Math.sin(Math.PI*(1-timeLeft/190));
-}
-function pressGroup(c,x,y,scale,fn){c.save();c.translate(x,y);c.scale(scale,scale);c.translate(-x,-y);fn();c.restore()}
-function pressIndent(c,x,y,r,s){
- if(s>=.999)return;
- const k=(1-s)/.075;
- c.save();const g=c.createRadialGradient(x,y,r*.25,x,y,r);
- g.addColorStop(0,`rgba(17,8,4,${.34*k})`);g.addColorStop(.82,`rgba(31,13,4,${.09*k})`);g.addColorStop(1,'rgba(0,0,0,0)');
- c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.restore();
-}
-function drawControl(c,d,now){const s=state[d.id],active=s.value>0,pressed=now<s.pressedUntil,scale=pressScale(s,now);
- switch(d.id){
- case 'gravity':{
-  // Engraved knob remains in place; three small factory indicator lamps show L1–L3.
-  pressGroup(c,1741,190,scale,()=>metalDial(c,1741,190,32,(s.value|0)*.52));
-  // These centres are measured on the original 1920x1080 panel image.
-  // Cover its permanent painted-on lights before drawing real OFF/ON indicators.
-  // Align all three lamps at identical x and 30px pitch; status rendered after background art.
-  if(active)glow(c,1745,191,52,true);break;
- }
- case 'slow':{
-  // Rebuild only the 100x23 mm mechanical track; the painted snail and steel housing never move.
-  c.save();c.fillStyle='#0d0b0b';c.strokeStyle='#55321e';c.lineWidth=2;
-  c.beginPath();c.roundRect(1705,307,101,22,8);c.fill();c.stroke();
-  c.fillStyle='#2c1c11';c.fillRect(1716,317,77,3);
-  for(const x of [1719,1753,1787])dot(c,x,332,2.5,false);
-  const x=[1719,1753,1787][clamp(s.value|0,0,2)];
-  c.translate(x,318);c.scale(scale,scale);c.shadowBlur=active?9:3;c.shadowColor=active?'#fca940':'#000';c.fillStyle='#bd8350';c.strokeStyle='#e4b075';c.lineWidth=1.5;
-  c.beginPath();c.roundRect(-6,-12,12,24,3);c.fill();c.stroke();c.fillStyle='#5b3420';c.fillRect(-3,-9,6,18);c.restore();
-  if(active)glow(c,x,319,28,true);break;
- }
- case 'disco':glow(c,1745,420,active?55:0,active);if(pressed){c.save();c.fillStyle='rgba(10,4,0,.32)';c.beginPath();c.arc(1745,420,32*(2-scale),0,Math.PI*2);c.fill();c.restore()}break;
- case 'magnet':pressGroup(c,1754,524,scale,()=>metalDial(c,1754,524,27,active?-1.15:.28));glow(c,1750,531,active?60:0,active);break;
- case 'vacuum':pressGroup(c,1758,621,scale,()=>rocker(c,1758,621,active));glow(c,1757,626,active?53:0,active);break;
- case 'time_stop':pressIndent(c,1515,410,35,scale);dot(c,1515,363,4,active);if(active)glow(c,1515,411,45*scale,true);break;
- case 'trampoline':pressIndent(c,1573,789,51,scale);if(pressed)glow(c,1573,789,73,true);break;
- case 'garage':pressIndent(c,1731,777,48,scale);if(pressed)glow(c,1731,777,70,true);break;
- case 'workshop':pressIndent(c,1853,775,45,scale);if(pressed)glow(c,1853,775,65,true);break;
- }
- // Do not draw hover borders: a 3D instrument must not turn into a floating UI button.
-}
-// v2.06: background's former amber hardware was baked and blurred at screen scale.
-// Hardware stays still: a crisp metallic bezel conceals each printed LED/lock.
-function indicator(c,x,y,on){
- c.save();c.translate(Math.round(x),Math.round(y));
- const rim=c.createRadialGradient(-2,-2,2,0,0,15);rim.addColorStop(0,'#33231a');rim.addColorStop(.7,'#1b1512');rim.addColorStop(1,'#533a23');
- c.fillStyle=rim;c.strokeStyle='#704c2b';c.lineWidth=1.5;c.beginPath();c.arc(0,0,15,0,Math.PI*2);c.fill();c.stroke();
- const lens=c.createRadialGradient(-2,-3,1,0,0,8);if(on){lens.addColorStop(0,'#fff6c7');lens.addColorStop(.38,'#ffd46b');lens.addColorStop(1,'#a95d1b');c.shadowColor='#ffb53a';c.shadowBlur=13}else{lens.addColorStop(0,'#382a23');lens.addColorStop(.55,'#221a18');lens.addColorStop(1,'#110f0e')}
- c.fillStyle=lens;c.beginPath();c.arc(0,0,8,0,Math.PI*2);c.fill();c.restore();
-}
-function cabinetMechanismIcons(c){
- // Tick-rate hardware is removed from the background texture itself.
- // Redraw crisp pictograms on the right control stack to replace blurry baked icons.
- const chips=[['gravity',1671,171],['slow',1669,283],['disco',1671,395],['magnet',1669,503],['vacuum',1669,611]];
- for(const [id,x,y] of chips){
-  c.save();c.translate(x,y);
-  c.fillStyle='#140f0d';c.strokeStyle='#7b5230';c.lineWidth=2;
-  c.beginPath();c.roundRect(-28,-28,56,56,13);c.fill();c.stroke();
-  c.strokeStyle='#e4be86';c.fillStyle='#e4be86';c.lineWidth=2.7;c.lineCap='round';
-  if(id==='gravity'){c.beginPath();c.arc(0,0,11,0,Math.PI*2);c.stroke();c.beginPath();c.ellipse(0,0,24,9,.42,0,Math.PI*2);c.stroke();c.beginPath();c.arc(14,-12,2.6,0,Math.PI*2);c.fill();}
-  if(id==='slow'){c.beginPath();c.arc(-4,0,12,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(-4,0);c.lineTo(-4,-7);c.moveTo(-4,0);c.lineTo(3,4);c.stroke();c.beginPath();c.moveTo(10,7);c.bezierCurveTo(15,11,22,9,23,4);c.bezierCurveTo(24,-1,20,-6,15,-6);c.stroke();}
-  if(id==='disco'){c.beginPath();c.arc(0,0,13,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(-13,0);c.lineTo(13,0);c.moveTo(0,-13);c.lineTo(0,13);c.moveTo(-9,-9);c.lineTo(9,9);c.moveTo(9,-9);c.lineTo(-9,9);c.stroke();}
-  if(id==='magnet'){c.beginPath();c.moveTo(-12,-9);c.lineTo(-12,7);c.bezierCurveTo(-12,17,12,17,12,7);c.lineTo(12,-9);c.stroke();c.strokeStyle='#c9873f';c.beginPath();c.moveTo(-12,7);c.lineTo(-5,7);c.moveTo(12,7);c.lineTo(5,7);c.stroke();}
-  if(id==='vacuum'){c.beginPath();c.moveTo(-13,-4);c.lineTo(2,-4);c.lineTo(2,-10);c.lineTo(13,0);c.lineTo(2,10);c.lineTo(2,4);c.lineTo(-13,4);c.stroke();}
-  c.restore();
- }
-}
-function sharpLock(c,x,y,locked=true){
- // Same metal housing, centre and padding for every cabinet lock.
- if(!locked)return;
- c.save();c.translate(Math.round(x),Math.round(y));
- c.fillStyle="#15100e";c.strokeStyle="#78502d";c.lineWidth=1.6;
- c.beginPath();c.arc(0,-1,20,0,Math.PI*2);c.fill();c.stroke();c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=2;
- c.strokeStyle='#e4ac36';c.lineWidth=4;c.lineCap='round';
- c.beginPath();c.moveTo(-8,-4);c.lineTo(-8,-13);c.bezierCurveTo(-8,-23,8,-23,8,-13);c.lineTo(8,-4);c.stroke();
- c.fillStyle='#e9b43c';c.strokeStyle='#6d4314';c.lineWidth=1.3;c.beginPath();c.roundRect(-13,-6,26,22,3);c.fill();c.stroke();
- c.fillStyle='#42260b';c.beginPath();c.arc(0,2,2.4,0,Math.PI*2);c.fill();c.fillRect(-1.1,3,2.2,7);c.restore();
-}
-function cabinetStatus(c){
- const grav=state.gravity?.value|0;
- for(let i=0;i<3;i++)indicator(c,1810,160+i*31,i<grav&&!state.gravity?.locked);
- // Separate device states: only the active one illuminates its LED.
- indicator(c,1811,525,!!state.magnet?.value&&!state.magnet?.locked);
- indicator(c,1811,625,!!state.vacuum?.value&&!state.vacuum?.locked);
- // Action terminals are momentary. Their light fades with the existing tween.
- const now=performance.now();indicator(c,1712,708,(state.garage?.pressedUntil||0)>now);
- indicator(c,1834,710,(state.workshop?.pressedUntil||0)>now);
- // Sharp locks use their own tiny metal housing instead of resampling blurry base pixels.
- for(const [id,x,y] of [['gravity',1834,219],['slow',1834,332],['disco',1834,440],['magnet',1834,526],['vacuum',1834,631],['trampoline',1609,847],['garage',1741,831],['workshop',1851,840]])sharpLock(c,x,y,!!state[id]?.locked||(!state[id]?.value&&(state[id]?.pressedUntil||0)<=now));
-}
-function render(now=performance.now()){if(!ready)return;lastNow=now;ctx.clearRect(0,0,W,H);ctx.drawImage(base,0,0,W,H);for(const fn of [...painters])try{fn(ctx,now)}catch(e){console.warn('[Environment painter]',e)}cabinetMechanismIcons(ctx);for(const d of defs)drawControl(ctx,d,now);cabinetStatus(ctx);renderer.images.ui_background=surface}
+function render(now=performance.now()){if(!ready)return;lastNow=now;ctx.clearRect(0,0,W,H);ctx.drawImage(base,0,0,W,H);for(const d of defs)drawControl(ctx,d,now);for(const fn of [...painters])try{fn(ctx,now)}catch(e){console.warn('[Environment painter]',e)}renderer.images.ui_background=surface}
 function scheduleRender(){
  if(renderQueued||!ready)return;
  renderQueued=true;requestAnimationFrame(now=>{
@@ -179,9 +77,10 @@ function captureEvent(type,ev){if(!ready||window.__FNAF_ENV_MODAL_OPEN||ui?.moda
 }
 async function boot(){canvas=document.getElementById('game');renderer=window.__FNAF_RENDERER;ui=window.__FNAF_UI;
  if(!canvas||!renderer||!ui||!document.documentElement.dataset.background){setTimeout(boot,50);return}if(window.__FNAF_ENV_V195)return;
- base=await new Promise((res,rej)=>{const im=new Image;im.onload=()=>res(im);im.onerror=rej;im.src=AS+'office_v199.webp'});
+ base=await new Promise((res,rej)=>{const im=new Image;im.onload=()=>res(im);im.onerror=rej;im.src=AS+'office_v199_clean007.webp'});
+ await Promise.all(['plate','gravity','slow','disco','magnet','vacuum','trampoline','garage','workshop','dial','button','rocker','track','thumb','lamp','lock'].map(n=>new Promise((res,rej)=>{const im=new Image;im.onload=()=>{art[n]=im;res()};im.onerror=rej;im.src=AS+'panel007/'+n+'.png'})));
  surface=document.createElement('canvas');surface.width=W;surface.height=H;ctx=surface.getContext('2d',{alpha:false});ready=true;
- window.__FNAF_ENV_V195={version:'2.06-native-controls',defs,state,render,scheduleRender,captureEvent,onChange,addPainter,get(id){return state[id]||null},set(id,value,{unlock=true,reason='api'}={}){const d=defs.find(x=>x.id===id);if(!d)return false;if(unlock)state[id].locked=false;state[id].value=value;notify(d,reason);render();return true},reset(){dragSlider=null;capturedPointer=null;hover=null;for(const d of defs)state[d.id]={locked:false,value:0,pressedUntil:0};for(const d of defs)notify(d,'reset');render()}};
+ window.__FNAF_ENV_V195={version:'2.07-layered-controls',defs,state,render,scheduleRender,captureEvent,onChange,addPainter,get(id){return state[id]||null},set(id,value,{unlock=true,reason='api'}={}){const d=defs.find(x=>x.id===id);if(!d)return false;if(unlock)state[id].locked=false;state[id].value=value;notify(d,reason);render();return true},reset(){dragSlider=null;capturedPointer=null;hover=null;for(const d of defs)state[d.id]={locked:false,value:0,pressedUntil:0};for(const d of defs)notify(d,'reset');render()}};
  render();document.documentElement.dataset.environmentV195='ready';console.info('[FNAF v1.99] 10 native-mounted environment controls ready');
 }
 boot().catch(e=>console.error('[FNAF v1.99] environment UI',e));

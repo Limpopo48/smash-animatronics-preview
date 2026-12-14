@@ -13,7 +13,9 @@
  this.__v224FxGate.set(cell,now);
  if(this.__v224FxGate.size>55){for(const [k,v] of this.__v224FxGate)if(now-v>1.2)this.__v224FxGate.delete(k)}
  let seq=this.__v224FxSeq||0;
- let variant=s?(r>=11?3:2):r>=14?3:r>=8?1:seq%2;
+ let variant=Math.floor(Math.random()*4);
+ if(variant===this.__v226LastImpact)variant=(variant+1+Math.floor(Math.random()*3))%4;
+ this.__v226LastImpact=variant;
  this.__v224FxSeq=seq+1;
  const random=this.random;
  this.sparks.push({x:t,y:e,age:0,kind:"metal",variant224:variant,scale:yt(.27+r*.017,.27,.72),a:random()*6.28});
