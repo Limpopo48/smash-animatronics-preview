@@ -64,6 +64,7 @@ function alphaMask(im){
   try{const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data,a=new Uint8Array(c.width*c.height);for(let i=0,j=3;i<a.length;i++,j+=4)a[i]=d[j];m={w:c.width,h:c.height,a};alphaCache.set(im,m);return m}catch{return null}
 }
 function baseSprites(G,images){
+  if(window.__FNAF_RENDER_HELPERS?.sprites)return window.__FNAF_RENDER_HELPERS.sprites(G,images);
   if(window.__FNAF_CLASSIC_RIG?.has?.(G.animatronicId))return window.__FNAF_CLASSIC_RIG.sprites(G,images);
   const out=[];
   for(const sp of G.rig?.specs||[]){

@@ -62,7 +62,7 @@ class LimbBreak127{
     this.thresholds={upperArmL:38,upperArmR:38,foreArmL:31,foreArmR:31,handL:24,handR:24,thighL:46,thighR:46,shinL:36,shinR:36,footL:27,footR:27};
     this.patch();this.resetState();
   }
-  resetState(){this.stress={};this.detached.clear();this.groups=[];this.bodyGroup.clear();this.sparkSites=[];this.missingLeg=false}
+  resetState(){this.stress={};this.detached.clear();this.groups=[];this.bodyGroup.clear();this.sparkSites=[];this.game.__v5Stumps=[];this.missingLeg=false}
   motorForPart(id){return this.game.motors?.find(e=>e?.definition?.b===id)||null}
   descendants(root){
     const out=new Set([root]),queue=[root];
@@ -74,9 +74,11 @@ class LimbBreak127{
     let anchor;try{anchor=j.getAnchorA()}catch{return false}
     const parent=g.bodies?.[d.a],child=g.bodies?.[d.b];if(!parent||!child)return false;
     let localParent;try{localParent=parent.getLocalPoint(anchor)}catch{return false}
+    let localChild;try{localChild=child.getLocalPoint(anchor)}catch{}
     const ids=this.descendants(d.b);
     try{g.world.destroyJoint(j)}catch{return false}
     g.motors=g.motors.filter(e=>e!==entry);
+    if(localChild){const sites=g.__v5Stumps||(g.__v5Stumps=[]);sites.push({body:parent,local:localParent,r:Math.max(8,Math.min(18,d.radius||12))},{body:child,local:localChild,r:Math.max(8,Math.min(18,d.radius||12))});}
     for(const id of ids)this.detached.add(id);
     const group={ids,landed:false,detachedAt:g.time||0};this.groups.push(group);for(const id of ids)this.bodyGroup.set(id,group);
     // v2.22: revert detached limb collision group to the base ragdoll's -1.
